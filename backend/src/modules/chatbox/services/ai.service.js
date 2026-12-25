@@ -266,14 +266,14 @@ function deterministicFallbackAnalysis(message, inferredSpecialty) {
 
 function formatDeterministicCombinedFallback(context, inferredSpecialty) {
   const parts = [];
+  const dbText = formatDeterministicDatabaseFallback(context, inferredSpecialty);
+  if (dbText) parts.push(dbText);
   const knowledgeRecords = context?.retrieval?.knowledge?.records || [];
   const articleRecords = knowledgeRecords.filter((r) => r.type === "ARTICLE");
   if (articleRecords.length > 0) {
     const top = articleRecords[0];
-    parts.push(`Theo bài viết trên MediUTE (**${top.title}**):\n\n${top.content}`);
+    parts.push(`Bài viết tham khảo trên MediUTE (**${top.title}**):\n\n${top.content}`);
   }
-  const dbText = formatDeterministicDatabaseFallback(context, inferredSpecialty);
-  if (dbText) parts.push(dbText);
   return parts.length > 0 ? parts.join("\n\n") : null;
 }
 function formatInferredSpecialtyNoDoctorsAnswer(inferredSpecialty, symptoms) {
@@ -451,10 +451,10 @@ export class AiService {
           ...(analysis.intent === "SYSTEM_GUIDE" ? { sourceTypes: ["SYSTEM_GUIDE"] } : {}),
         });
       } catch (error) {
-        if (databaseResults.items.length === 0) throw error;
+        if (!inferredSpecialty) throw error;
         knowledgeResults = noKnowledgeResult();
       }
-      if (analysis.intent === "MEDICAL_QUESTION" && knowledgeResults.items.length === 0 && inferredSpecialty) {
+      if (analysis.intent === "MEDICAL_QUESTION" && inferredSpecialty) {
         databaseResults = await this.databaseRetriever({
           intent: "SEARCH_DOCTOR",
           retrievalMode: "DATABASE",

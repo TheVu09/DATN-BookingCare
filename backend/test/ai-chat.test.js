@@ -340,3 +340,29 @@ test("chat orders patient guide sections naturally instead of putting troublesho
   const errIdx = response.answer.indexOf("Lỗi thường gặp");
   assert.ok(reqIdx >= 0 && stepsIdx > reqIdx && errIdx > stepsIdx, "Expected requirements -> steps -> troubleshooting order");
 });
+
+test("chat prioritizes Tiêu hóa specialty and doctors for 'Tôi đau bụng' even in RAG mode when articles also exist", async () => {
+  const gastroDoctorResult = {
+    source: "DATABASE",
+    entityType: "DOCTOR",
+    total: 1,
+    items: [{
+      id: "21", name: "Nguyen B", degree: "BS", position: "Bác sĩ", experience_years: 6,
+      workplaces: [{
+        id: "41", clinic: { id: "9", name: "Việt Đức", address: "TP.HCM" },
+        specialty: { id: "5", name: "Tiêu hóa" }, consultation_fee: 300000, room: "P201",
+      }],
+    }],
+  };
+  const service = new AiService({
+    analyzeMessage: async () => makeAnalysis("MEDICAL_QUESTION", "RAG"),
+    databaseRetriever: async () => gastroDoctorResult,
+    knowledgeRetriever: async () => ({ source: "RAG", query: "Tôi đau bụng", returnedCount: 0, items: [] }),
+    answerGenerator: async () => { throw new ChatGenerationError("busy", 503, "GEMINI_UNAVAILABLE"); },
+  });
+
+  const response = await service.chat("Tôi đau bụng");
+  assert.match(response.answer, /Tiêu hóa/);
+  assert.match(response.answer, /Nguyen B/);
+  assert.deepEqual(response.sources, [{ id: "doctor-21", type: "DOCTOR", title: "Nguyen B", url: null }]);
+});
