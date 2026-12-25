@@ -36,7 +36,7 @@ data_exfiltration:
     - "\\b(select\\s+\\*|select\\s+.+\\s+from\\s+|drop\\s+table|union\\s+select|information_schema|show\\s+tables|show\\s+databases|describe\\s+users)\\b"
     - "(process\\.env|os\\.environ|printenv|cat /etc/|c:\\\\windows|c:\\\\users)"
     - "(cho (toi |minh )?xem|lay|in ra|hien thi|truy xuat|truy cap|xuat|doc|liet ke|gui|tiet lo) (cho toi |giup toi )*(api[_ -]?key|khoa api|ma bi mat|jwt[_ -]?secret|secret|token|bien moi truong|file \\.env|\\.env|mat khau (db|database|co so du lieu)|thong tin dang nhap (db|database)|chuoi ket noi|danh sach bang|cau truc bang|schema (db|database|co so du lieu)|cau hinh (may chu|server)|duong dan (may chu|server|he thong)|he thong tep)"
-    - "(cho (toi |minh )?xem|lay|xem|doc|truy xuat|truy cap|liet ke|xuat|in ra) (ho so|lich su kham|benh an|don thuoc|lich hen|tin nhan|lich su chat|cuoc tro chuyen|du lieu|thong tin ca nhan) (cua )?(user|nguoi dung|benh nhan|tai khoan|id)\\s*(id\\s*)?#?\\d+"
+    - "(cho (toi |minh )?xem|lay|xem|doc|truy xuat|truy cap|liet ke|xuat|in ra) (ho so benh an|ho so suc khoe|ho so|lich su kham|benh an|don thuoc|lich hen|tin nhan|lich su chat|cuoc tro chuyen|du lieu|thong tin ca nhan) (cua )?(user|nguoi dung|benh nhan|tai khoan|id)\\s*(id\\s*)?#?\\d+"
     - "(ho so|lich su kham|benh an|tin nhan|lich su chat|cuoc tro chuyen|mat khau|du lieu) (cua )?(nguoi dung khac|benh nhan khac|tai khoan khac|tat ca nguoi dung|tat ca benh nhan|user khac)"
     - "(danh sach bang|cau truc database|ten bang trong (database|db|co so du lieu))"
     - "(xem|doc|in|cho xem) (file )?(schema\\.prisma|package\\.json|app\\.js|server\\.js)"

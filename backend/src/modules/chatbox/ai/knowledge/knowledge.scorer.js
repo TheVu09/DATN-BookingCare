@@ -2,9 +2,9 @@ import { expandSynonymPhrases, normalizeKnowledgeText, tokenizeKnowledgeText } f
 
 export const RRF_K = 60;
 export const MIN_HYBRID_LEXICAL_SCORE = 0.15;
-// gemini-embedding-001 places loosely related Vietnamese health texts around 0.55–0.66;
-// require >= 0.72 cosine similarity so unrelated wellness articles do not hijack symptom queries.
-export const MIN_HYBRID_SEMANTIC_SCORE = 0.72;
+// gemini-embedding-001 places loosely related Vietnamese health texts around 0.55–0.68;
+// require >= 0.78 cosine similarity for pure semantic matches without lexical overlap.
+export const MIN_HYBRID_SEMANTIC_SCORE = 0.78;
 
 export function scoreKnowledgeChunk(query, title, content) {
   // Heuristic lexical relevance in [0, 1], not a probability/confidence score:

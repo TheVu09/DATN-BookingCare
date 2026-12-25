@@ -9,7 +9,7 @@ const SYMPTOM_PATTERNS = [
   { key: "sốt", regex: /\b(bi sot|sot|fever)\b/i },
   { key: "ho khan", regex: /\b(ho khan|dry cough)\b/i },
   { key: "ho có đờm", regex: /\b(ho co dom|ho dom|productive cough)\b/i },
-  { key: "ho", regex: /\b(bi ho|ho|cough)\b/i },
+  { key: "ho", regex: /\b(bi ho|ho(?!\s+(?:so|tro|khau|ten|hang|chieu|i))\b|cough)\b/i },
   { key: "sổ mũi", regex: /\b(so mui|chay nuoc mui|runny nose)\b/i },
   { key: "nghẹt mũi", regex: /\b(nghet mui|tac mui|nasal congestion)\b/i },
   { key: "đau bụng", regex: /\b(dau bung|abdominal pain|stomach pain|stomachache)\b/i },

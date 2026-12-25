@@ -60,33 +60,37 @@ export async function retrieveKnowledge({ query, sourceTypes, limit = MAX_KNOWLE
     }));
   });
 
+  const isChatbotMetaQuery = /\b(chatbot|tro ly|ai|tro giup)\b/.test(normalizedQuery);
   const guideChunks = sourceTypes?.includes("SYSTEM_GUIDE")
-    ? PATIENT_GUIDES.flatMap((guide) => [
-      ...guide.sections.map((section) => ({
-        documentId: guide.id,
-        chunkId: `guide-${guide.id}-${section.id}`,
-        sourceType: "SYSTEM_GUIDE",
-        title: guide.title,
-        category: guide.category,
-        section: section.title,
-        content: `${section.title}\n${section.content}`,
-        score: scoreKnowledgeChunk(query, guide.title, `${section.title}\n${section.content}`),
-        url: guide.sourceUrl,
-        updatedAt: guide.updatedAt,
-      })),
-      ...guide.faqs.map((faq, index) => ({
-        documentId: guide.id,
-        chunkId: `guide-${guide.id}-faq-${index + 1}`,
-        sourceType: "SYSTEM_GUIDE",
-        title: guide.title,
-        category: guide.category,
-        section: faq.question,
-        content: `Câu hỏi: ${faq.question}\nTrả lời: ${faq.answer}`,
-        score: scoreKnowledgeChunk(query, guide.title, `Câu hỏi: ${faq.question}\nTrả lời: ${faq.answer}`),
-        url: guide.sourceUrl,
-        updatedAt: guide.updatedAt,
-      })),
-    ])
+    ? PATIENT_GUIDES.flatMap((guide) => {
+      const guideWeight = guide.id === "patient-ai-chatbot-guide" && !isChatbotMetaQuery ? 0.7 : 1;
+      return [
+        ...guide.sections.map((section) => ({
+          documentId: guide.id,
+          chunkId: `guide-${guide.id}-${section.id}`,
+          sourceType: "SYSTEM_GUIDE",
+          title: guide.title,
+          category: guide.category,
+          section: section.title,
+          content: `${section.title}\n${section.content}`,
+          score: Number((scoreKnowledgeChunk(query, guide.title, `${section.title}\n${section.content}`) * guideWeight).toFixed(4)),
+          url: guide.sourceUrl,
+          updatedAt: guide.updatedAt,
+        })),
+        ...guide.faqs.map((faq, index) => ({
+          documentId: guide.id,
+          chunkId: `guide-${guide.id}-faq-${index + 1}`,
+          sourceType: "SYSTEM_GUIDE",
+          title: guide.title,
+          category: guide.category,
+          section: faq.question,
+          content: `Câu hỏi: ${faq.question}\nTrả lời: ${faq.answer}`,
+          score: Number((scoreKnowledgeChunk(query, guide.title, `Câu hỏi: ${faq.question}\nTrả lời: ${faq.answer}`) * guideWeight).toFixed(4)),
+          url: guide.sourceUrl,
+          updatedAt: guide.updatedAt,
+        })),
+      ];
+    })
     : [];
 
   const allCandidates = [...articleChunks, ...guideChunks]

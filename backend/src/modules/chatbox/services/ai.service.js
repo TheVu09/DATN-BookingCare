@@ -103,11 +103,31 @@ function isLeapYear(year) {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
+const GRATITUDE_REGEX = /^(?:(?:ok|vang|da|roi)[\s,!.]+)?(?:cam on|cảm ơn|cam on ban|thanks|thank you|tks|ty)(?:\s+(?:ban|nhieu|nha|nhe|a|ad|shop|mediute(?:\s*ai)?))*[\s!.,?~]*$/iu;
+
+function gratitudeResponse(message) {
+  const normalized = normalizeKnowledgeText(message);
+  if (!GRATITUDE_REGEX.test(normalized)) return null;
+  return {
+    answer: "Không có gì ạ! Chúc bạn thật nhiều sức khỏe. Nếu cần tìm bác sĩ, tra cứu chuyên khoa hoặc hỏi thêm về cách sử dụng MediUTE, cứ nhắn mình bất cứ lúc nào nhé!",
+    answerOrigin: "DETERMINISTIC",
+    intent: "GENERAL",
+    retrievalMode: "NONE",
+    sources: [],
+    suggestions: [],
+  };
+}
+
 function invalidCalendarDateResponse(message) {
   const normalized = normalizeKnowledgeText(message);
+  const rawFolded = String(message ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase();
   const matches = [
     ...normalized.matchAll(/\bngay\s+(\d{1,2})\s+thang\s+(\d{1,2})(?:\s+nam\s+(\d{4}))?\b/g),
-    ...normalized.matchAll(/\bngay\s+(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?\b/g),
+    ...rawFolded.matchAll(/\b(?:ngay\s+)?(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?\b/g),
   ];
   for (const match of matches) {
     const day = Number.parseInt(match[1], 10);
@@ -264,10 +284,14 @@ function deterministicFallbackAnalysis(message, inferredSpecialty) {
   return { intent: "MEDICAL_QUESTION", retrievalMode: "RAG", filters: baseFilters };
 }
 
-function formatDeterministicCombinedFallback(context, inferredSpecialty) {
+function formatDeterministicCombinedFallback(context, inferredSpecialty, symptoms = []) {
   const parts = [];
   const dbText = formatDeterministicDatabaseFallback(context, inferredSpecialty);
-  if (dbText) parts.push(dbText);
+  if (dbText) {
+    parts.push(dbText);
+  } else if (inferredSpecialty) {
+    parts.push(formatInferredSpecialtyNoDoctorsAnswer(inferredSpecialty, symptoms));
+  }
   const knowledgeRecords = context?.retrieval?.knowledge?.records || [];
   const articleRecords = knowledgeRecords.filter((r) => r.type === "ARTICLE");
   if (articleRecords.length > 0) {
@@ -406,6 +430,9 @@ export class AiService {
     const blocked = legacyGuardrailResponse(message);
     if (blocked) return blocked;
 
+    const thanks = gratitudeResponse(message);
+    if (thanks) return thanks;
+
     const invalidDate = invalidCalendarDateResponse(message);
     if (invalidDate) return invalidDate;
 
@@ -518,7 +545,7 @@ export class AiService {
       generated = await this.answerGenerator({ message, context });
     } catch (error) {
       if (error instanceof ChatGenerationError || error?.name === "ChatGenerationError") {
-        const combinedFallback = formatDeterministicCombinedFallback(context, inferredSpecialty);
+        const combinedFallback = formatDeterministicCombinedFallback(context, inferredSpecialty, symptomState.symptoms);
         if (combinedFallback) {
           return chatResponse(combinedFallback, analysis, sources, [], "DETERMINISTIC");
         }
@@ -526,15 +553,13 @@ export class AiService {
         if (guideFallback) {
           return chatResponse(guideFallback, analysis, sources, [], "DETERMINISTIC");
         }
-        if (inferredSpecialty) {
-          return chatResponse(
-            formatInferredSpecialtyNoDoctorsAnswer(inferredSpecialty, symptomState.symptoms),
-            analysis,
-            [],
-            [],
-            "DETERMINISTIC",
-          );
-        }
+        return chatResponse(
+          "Mình chưa hiểu rõ yêu cầu của bạn. Bạn có thể mô tả ngắn gọn triệu chứng đang gặp, tên chuyên khoa/bác sĩ cần tìm, hoặc thao tác muốn thực hiện trên MediUTE để mình hỗ trợ nhé!",
+          analysis,
+          [],
+          GREETING_SUGGESTIONS,
+          "DETERMINISTIC",
+        );
       }
       throw error;
     }
