@@ -4,7 +4,7 @@ const STOP_WORDS = new Set([
   // Additional conversational filler words (intentionally keeping negation like "khong" and "tu").
   "toi", "minh", "ban", "em", "anh", "chi", "bi", "o", "day",
   "a", "nha", "nhe", "vay", "thi", "ma", "sao", "nhu", "the",
-  "hoi", "giup", "xin", "hay", "de", "den", "khi", "se", "tren",
+  "hoi", "giup", "xin", "hay", "de", "den", "khi", "se", "tren", "lam",
   "mediute", "website", "web",
 ]);
 
@@ -13,8 +13,8 @@ const SYNONYM_GROUPS = [
   ["nhuc dau", "dau dau"],
   ["cam cum", "cum"],
   ["kham rang", "nha khoa", "rang ham mat"],
-  ["doi lich", "doi hen", "doi ngay", "doi gio", "chinh sua lich", "reschedule"],
-  ["huy lich", "huy hen", "cancel"],
+  ["doi lich", "doi hen", "doi ngay", "doi gio", "chinh sua lich", "thao tac voi lich hen", "reschedule"],
+  ["huy lich", "huy hen", "thao tac voi lich hen", "cancel"],
   ["vnpay", "thanh toan", "hoa don"],
   ["tu van truc tuyen", "kham online", "video call", "phong tu van"],
   ["xet nghiem", "can lam sang"],

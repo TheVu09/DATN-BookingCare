@@ -206,28 +206,29 @@ function getGuideChunkNaturalOrder(record) {
 }
 
 function formatPatientGuideAnswer(records) {
+  const guideRecords = records.filter((record) => record.type === "SYSTEM_GUIDE");
+  if (!guideRecords.length) return null;
+
+  const primaryGuideId = guideRecords[0].sourceId;
+  const topScore = Number(guideRecords[0].score) || 0;
+  const minScore = topScore > 0 ? topScore * 0.75 : 0;
+
   const uniqueRecords = [];
   const seen = new Set();
-  for (const record of records) {
+  for (const record of guideRecords) {
+    if (record.sourceId !== primaryGuideId) continue;
+    if (uniqueRecords.length > 0 && Number(record.score || 0) < minScore) continue;
     const key = `${record.sourceId}:${record.chunkId}`;
-    if (record.type !== "SYSTEM_GUIDE" || seen.has(key)) continue;
+    if (seen.has(key)) continue;
     seen.add(key);
     uniqueRecords.push(record);
     if (uniqueRecords.length === 3) break;
   }
   if (!uniqueRecords.length) return null;
 
-  // Preserve primary guide priority, while sorting chunks from the same guide
-  // in their natural document order (e.g., Prerequisites -> Steps -> Troubleshooting).
-  const guideRank = new Map();
-  uniqueRecords.forEach((record, index) => {
-    if (!guideRank.has(record.sourceId)) guideRank.set(record.sourceId, index);
-  });
-  uniqueRecords.sort((a, b) => {
-    const rankDiff = (guideRank.get(a.sourceId) ?? 0) - (guideRank.get(b.sourceId) ?? 0);
-    if (rankDiff !== 0) return rankDiff;
-    return getGuideChunkNaturalOrder(a) - getGuideChunkNaturalOrder(b);
-  });
+  // Sort selected chunks of the winning guide in their natural document order
+  // (e.g., Prerequisites -> Steps -> Troubleshooting).
+  uniqueRecords.sort((a, b) => getGuideChunkNaturalOrder(a) - getGuideChunkNaturalOrder(b));
 
   return `Theo hướng dẫn sử dụng MediUTE:\n\n${uniqueRecords.map((record) => record.content).join("\n\n")}`;
 }

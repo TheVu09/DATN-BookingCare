@@ -49,6 +49,7 @@ const SYMPTOM_PATTERNS = [
   { key: "tê bì", regex: /\b(te bi|te tay|te chan|numbness)\b/i },
   { key: "cứng gáy", regex: /\b(cung gay|co cung|stiff neck)\b/i },
   { key: "chấn thương đầu", regex: /\b(chan thuong dau|va dap dau|dap dau|head injury)\b/i },
+  { key: "bị động vật cắn / cào", regex: /\b(bi (?:cho|meo) (?:can|cao)|cho can|meo cao|animal bite|dog bite|cat scratch)\b/i },
 ];
 
 const SPECIALTY_RULES = [
@@ -63,7 +64,7 @@ const SPECIALTY_RULES = [
   { specialty: "Nam khoa / Tiết niệu", keywords: ["đau tinh hoàn / bìu", "đau vùng kín / bộ phận sinh dục nam"] },
   { specialty: "Phụ khoa", keywords: ["đau vùng kín / bộ phận sinh dục nữ"] },
   { specialty: "Tiết niệu", keywords: ["tiểu buốt", "đau vùng kín / bẹn"] },
-  { specialty: "Nội tổng quát", keywords: ["sốt", "sốt nhẹ", "sốt cao", "mệt mỏi"] },
+  { specialty: "Nội tổng quát", keywords: ["sốt", "sốt nhẹ", "sốt cao", "mệt mỏi", "bị động vật cắn / cào"] },
 ];
 
 const URGENT_RED_FLAG_PATTERNS = [

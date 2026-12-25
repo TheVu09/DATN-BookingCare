@@ -28,7 +28,7 @@ export function scoreKnowledgeChunk(query, title, content) {
   const headingMatches = matched.filter((term) => headingTerms.has(term)).length;
   const coverage = matched.length / queryTerms.length;
   const titleBoost = (titleMatches / queryTerms.length) * 0.25;
-  const headingBoost = (headingMatches / queryTerms.length) * 0.1;
+  const headingBoost = (headingMatches / queryTerms.length) * 0.15;
   const phraseBoost = normalizedDoc.includes(normalizeKnowledgeText(query)) ? 0.1 : 0;
   const synonymBoost = synonymMatched.length > 0 ? Math.min(0.45, synonymMatched.length * 0.35) : 0;
   return Math.min(1, Number((coverage * 0.65 + titleBoost + headingBoost + phraseBoost + synonymBoost).toFixed(4)));
@@ -51,18 +51,18 @@ export function fuseHybridRanks(
 
   const semanticRanked = chunks
     .filter((item) => (semanticScores?.get(item.chunkId) ?? 0) >= minSemanticScore)
-    .sort((a, b) => (semanticScores.get(b.chunkId) ?? 0) - (semanticScores.get(a.chunkId) ?? 0) || a.chunkId.localeCompare(b.chunkId));
+    .sort((a, b) => (semanticScores.get(b.chunkId) ?? 0) - (semanticScores.get(a.chunkId) ?? 0) || b.score - a.score || a.chunkId.localeCompare(b.chunkId));
 
   const lexicalRankMap = new Map(lexicalRanked.map((item, idx) => [item.chunkId, idx + 1]));
   const semanticRankMap = new Map(semanticRanked.map((item, idx) => [item.chunkId, idx + 1]));
-  const maxPossibleRrf = 2 / (k + 1);
+  const maxPossibleRrf = 2.2 / (k + 1);
 
   const fused = [];
   for (const item of chunks) {
     const lexRank = lexicalRankMap.get(item.chunkId);
     const semRank = semanticRankMap.get(item.chunkId);
     if (!lexRank && !semRank) continue;
-    const rawRrf = (lexRank ? 1 / (k + lexRank) : 0) + (semRank ? 1 / (k + semRank) : 0);
+    const rawRrf = (lexRank ? 1.2 / (k + lexRank) : 0) + (semRank ? 1.0 / (k + semRank) : 0);
     const normalizedScore = Math.min(1, Number((rawRrf / maxPossibleRrf).toFixed(4)));
     fused.push({ ...item, score: normalizedScore });
   }
